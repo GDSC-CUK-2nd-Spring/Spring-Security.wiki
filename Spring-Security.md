@@ -120,6 +120,32 @@ JWT의 Signature(서명)는 Header와 Payload를 조합한 후, Secret Key를 �
 4) 검증이 성공하면 정상적으로 요청이 처리되며, 검증에 실패하면(시그니처 값이 다름) 위변조로 간주하고 인증 실패 처리한다.
 
 
+## AccessToken & RefreshToken
+### RefreshToken이 필요한 이유?
+Access Token은 발급된 이후, 서버에 저장되지 않고 토큰 자체로 검증을 하며 사용자 권한을 인증하기 떄문에, Access Token이 탈취되면 토큰이 만료되기 전 까지, 토큰을 획득한 사람은 누구나 권한 접근이 가능해 지기 때문이다.
+JWT는 발급한 후 삭제가 불가능하기 때문에, 접근에 관여하는 토큰에 유효시간을 부여하는 식으로 탈취 문제에 대해 대응을 하여야 한다. <br/>
+AccessToken은 접근(인증)에, RefreshToken은 재발급에 관여하는 토큰.<br/><br/>
+case1 : access token과 refresh token 모두가 만료된 경우 → 에러 발생 (재 로그인하여 둘다 새로 발급)<br/>
+case2 : access token은 만료됐지만, refresh token은 유효한 경우 →  refresh token을 검증하여 access token 재발급<br/>
+case3 : access token은 유효하지만, refresh token은 만료된 경우 →  access token을 검증하여 refresh token 재발급<br/>
+case4 : access token과 refresh token 모두가 유효한 경우 → 정상 처리<br/>
+
+## RefreshToken 인증 과정
+1. 사용자가 ID , PW를 통해 로그인.<br/>
+2. 서버에서는 회원 DB에서 값을 비교<br/>
+3~4. 로그인이 완료되면 Access Token, Refresh Token을 발급한다. 이때 Refresh Token을 DB에 저장해둔다.<br/>
+5. 사용자는 Refresh Token은 안전한 저장소에 저장 후, Access Token을 헤더에 실어 요청을 보낸다.<br/>
+6~7. Access Token을 검증하여 이에 맞는 데이터를 보낸다.<br/><br/>
+
+8. 시간이 지나 Access Token이 만료됐다.<br/>
+9. 사용자는 이전과 동일하게 Access Token을 헤더에 실어 요청을 보낸다.<br/>
+10~11. 서버는 Access Token이 만료됨을 확인하고 권한없음을 신호로 보낸다.<br/>
+12. 사용자는 Refresh Token과 Access Token을 함께 서버로 보낸다.<br/>
+13. 서버는 받은 Access Token이 조작되지 않았는지 확인한후, Refresh Token과 사용자의 DB에 저장되어 있던 Refresh Token을 비교한다. Token이 동일하고 유효기간도 지나지 않았다면 새로운 Access Token을 발급해준다. <br/>
+14. 서버는 새로운 Access Token을 헤더에 실어 다시 API 요청 응답을 진행한다. <br/>
+
+
+
 # 외부 인증 방식
 Spring Security는 외부 인증 시스템과의 통합 지원, 다양한 인증 방법을 제공.
 ### LDAP (Lightweight Directory Access Protocol)
