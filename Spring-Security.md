@@ -144,7 +144,7 @@ case4 : access token과 refresh token 모두가 유효한 경우 → 정상 처
 13. 서버는 받은 Access Token이 조작되지 않았는지 확인한후, Refresh Token과 사용자의 DB에 저장되어 있던 Refresh Token을 비교한다. Token이 동일하고 유효기간도 지나지 않았다면 새로운 Access Token을 발급해준다. <br/>
 14. 서버는 새로운 Access Token을 헤더에 실어 다시 API 요청 응답을 진행한다. <br/>
 
-
+https://inpa.tistory.com/entry/WEB-%F0%9F%93%9A-Access-Token-Refresh-Token-%EC%9B%90%EB%A6%AC-feat-JWT
 
 # 외부 인증 방식
 Spring Security는 외부 인증 시스템과의 통합 지원, 다양한 인증 방법을 제공.
